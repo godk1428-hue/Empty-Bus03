@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Empty-Bus</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.css">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Tela: login e cadastro (#login) -->
+    <main id="screen-login" class="app-container auth-screen" hidden>
+        <header class="auth-header">
+            <div class="auth-logo"><i class="fa-solid fa-bus"></i></div>
+            <h1>Empty-Bus</h1>
+            <p>Acompanhe suas linhas em tempo real</p>
+        </header>
+
+        <div class="auth-card">
+            <div class="tabs" role="tablist">
+                <button type="button" class="tab active" role="tab" id="tab-login" aria-selected="true" aria-controls="form-login">Entrar</button>
+                <button type="button" class="tab" role="tab" id="tab-register" aria-selected="false" aria-controls="form-register">Cadastrar</button>
+            </div>
+
+            <p id="auth-message" class="auth-message" role="status" aria-live="polite" hidden></p>
+
+            <!-- LOGIN -->
+            <form id="form-login" class="auth-form" role="tabpanel" aria-labelledby="tab-login" novalidate>
+                <div class="field">
+                    <label for="login-email">E-mail</label>
+                    <input type="email" id="login-email" name="email" autocomplete="email" placeholder="voce@email.com" required>
+                    <small class="error" data-error-for="email"></small>
+                </div>
+
+                <div class="field">
+                    <label for="login-password">Senha</label>
+                    <div class="password-wrap">
+                        <input type="password" id="login-password" name="password" autocomplete="current-password" placeholder="Sua senha" required>
+                        <button type="button" class="toggle-pass" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                    <small class="error" data-error-for="password"></small>
+                </div>
+
+                <label class="remember">
+                    <input type="checkbox" name="remember"> Manter conectado
+                </label>
+
+                <small class="error form-error" data-error-for="form"></small>
+                <button type="submit" class="submit-btn">Entrar</button>
+            </form>
+
+            <!-- CADASTRO -->
+            <form id="form-register" class="auth-form" role="tabpanel" aria-labelledby="tab-register" novalidate hidden>
+                <div class="field">
+                    <label for="reg-name">Nome</label>
+                    <input type="text" id="reg-name" name="name" autocomplete="name" placeholder="Seu nome" required>
+                    <small class="error" data-error-for="name"></small>
+                </div>
+
+                <div class="field">
+                    <label for="reg-email">E-mail</label>
+                    <input type="email" id="reg-email" name="email" autocomplete="email" placeholder="voce@email.com" required>
+                    <small class="error" data-error-for="email"></small>
+                </div>
+
+                <div class="field">
+                    <label for="reg-password">Senha</label>
+                    <div class="password-wrap">
+                        <input type="password" id="reg-password" name="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres, letras e números" required>
+                        <button type="button" class="toggle-pass" aria-label="Mostrar senha"><i class="fa-regular fa-eye"></i></button>
+                    </div>
+                    <small class="error" data-error-for="password"></small>
+                </div>
+
+                <div class="field">
+                    <label for="reg-confirm">Confirmar senha</label>
+                    <input type="password" id="reg-confirm" name="confirm" autocomplete="new-password" placeholder="Repita a senha" required>
+                    <small class="error" data-error-for="confirm"></small>
+                </div>
+
+                <small class="error form-error" data-error-for="form"></small>
+                <button type="submit" class="submit-btn">Criar conta</button>
+            </form>
+        </div>
+    </main>
+
+    <!-- Telas: próximos ônibus (#inicio) e linhas de ônibus (#linhas) -->
+    <div id="screen-app" class="app-container main-screen" hidden>
+
+        <!-- Tela: Próximos ônibus -->
+        <section id="view-home">
+            <header class="app-header">
+                <div class="user-info">
+                    <h1>Olá, usuário!</h1>
+                    <p>Para onde você quer ir hoje?</p>
+                </div>
+                <button type="button" class="user-avatar" id="logout-btn" title="Sair" aria-label="Sair da conta">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                </button>
+            </header>
+
+            <label class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="q-home" placeholder="Buscar endereço, linha de ônibus..." aria-label="Buscar endereço ou linha de ônibus">
+            </label>
+
+            <div class="actions-grid">
+                <a href="#mapa" class="action-card">
+                    <i class="fa-solid fa-location-dot"></i>
+                    <h3>Buscar no mapa</h3>
+                    <p>Encontre pontos próximos</p>
+                </a>
+                <a href="#linhas" class="action-card">
+                    <i class="fa-solid fa-bus"></i>
+                    <h3>Linhas de ônibus</h3>
+                    <p>Veja horários e itinerários</p>
+                </a>
+            </div>
+
+            <section class="bus-section">
+                <div class="section-header">
+                    <h2>Próximos ônibus</h2>
+                    <a href="#linhas" class="see-all">Ver todos</a>
+                </div>
+                <div class="bus-list" id="list-home" aria-live="polite"></div>
+            </section>
+
+            <a href="#mapa" class="footer-banner">
+                <i class="fa-solid fa-bus-simple"></i>
+                <span>
+                    <strong>Planeje sua viagem</strong>
+                    <small>Veja rotas, horários e quanto tempo vai levar</small>
+                </span>
+            </a>
+        </section>
+
+        <!-- Tela: Linhas de ônibus -->
+        <section id="view-lines" hidden>
+            <header class="topbar">
+                <a href="#inicio" class="back" aria-label="Voltar"><i class="fa-solid fa-arrow-left"></i></a>
+                <h1>Linhas de ônibus</h1>
+            </header>
+
+            <label class="search-box">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <input type="search" id="q-lines" placeholder="Buscar linhas, destinos ou região..." aria-label="Buscar linhas, destinos ou região">
+            </label>
+
+            <div class="chips" id="chips">
+                <button type="button" class="chip" data-f="all" aria-pressed="true">Todas</button>
+                <button type="button" class="chip" data-f="near" aria-pressed="false">Mais próximos</button>
+                <button type="button" class="chip" data-f="fav" aria-pressed="false">Favoritos</button>
+            </div>
+
+            <div class="bus-list" id="list-lines" aria-live="polite"></div>
+        </section>
+
+    </div>
+
+    <!-- Tela: mapa (#mapa) -->
+    <div id="screen-map" class="app-container map-screen" hidden>
+        <div class="map-view">
+            <div class="map-placeholder"></div>
+            <div class="floating-search-bar">
+                <a href="#inicio" class="back-btn">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </a>
+                <input type="text" placeholder="Buscar endereço, linha de ônibus...">
+                <button class="clear-btn"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="floating-controls">
+                <button class="control-btn"><i class="fa-solid fa-location-crosshairs"></i></button>
+                <button class="control-btn"><i class="fa-solid fa-layer-group"></i></button>
+            </div>
+        </div>
+        <div class="bottom-sheet">
+            <div class="drag-handle"></div>
+            <div class="bottom-actions-grid">
+                <button class="sheet-button">
+                    <i class="fa-regular fa-star"></i> favoritos
+                </button>
+                <button class="sheet-button">
+                    <i class="fa-solid fa-bus"></i> Paradas
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Leaflet precisa carregar antes do script.js -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
